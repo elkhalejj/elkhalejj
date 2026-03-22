@@ -1,22 +1,85 @@
 // --- Screen Management ---
-const splash = document.getElementById('splash');
-const discover = document.getElementById('discover');
-const details = document.getElementById('details');
-const btnLetsGo = document.getElementById('btn-lets-go');
+// Global State
+window.currentCar = null;
 
-if (btnLetsGo) {
-    btnLetsGo.addEventListener('click', () => {
-        splash.classList.remove('active');
-        setTimeout(() => {
-            discover.classList.add('active');
-        }, 100);
-    });
-}
+/**
+ * دالة لفتح تفاصيل السيارة
+ */
+window.openDetails = function (carId) {
+    console.log("Opening details for car:", carId);
+    const cars = getCars();
+    const car = cars.find(c => c.id === carId);
+    if (!car) {
+        console.error("Car not found:", carId);
+        return;
+    }
 
-// App State
-let currentCar = null;
+    window.currentCar = car;
 
-function renderDiscoverCars(filterType = "All") {
+    // Update Detail Fields
+    const fields = {
+        'detail-name': car.name,
+        'detail-type': car.type,
+        'detail-engine': car.engine || "2.0L Turbo",
+        'detail-speed': car.speed || "220 km/h",
+        'detail-seats': car.seats || "5",
+        'detail-price': `EGP ${car.price} <span class="period">/ يوم</span>`
+    };
+
+    for (let id in fields) {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = fields[id];
+    }
+
+    const img = document.getElementById('detail-img');
+    if (img) img.src = car.image;
+
+    const discoverScreen = document.getElementById('discover');
+    const detailsScreen = document.getElementById('details');
+
+    if (discoverScreen) discoverScreen.classList.remove('active');
+
+    window.scrollTo(0, 0);
+
+    setTimeout(() => {
+        if (detailsScreen) {
+            detailsScreen.classList.add('active');
+            console.log("Details screen is now active");
+        } else {
+            console.error("Details screen element not found!");
+        }
+    }, 50);
+};
+
+window.closeDetails = function () {
+    const discoverScreen = document.getElementById('discover');
+    const detailsScreen = document.getElementById('details');
+    if (detailsScreen) detailsScreen.classList.remove('active');
+    setTimeout(() => {
+        if (discoverScreen) discoverScreen.classList.add('active');
+    }, 50);
+};
+
+window.openBookingModal = function () {
+    const modal = document.getElementById('booking-modal');
+    if (modal) {
+        modal.classList.add('active');
+        const dateInput = document.getElementById('bookDate');
+        if (dateInput) dateInput.valueAsDate = new Date();
+    }
+};
+
+window.closeBookingModal = function () {
+    const modal = document.getElementById('booking-modal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+};
+
+/**
+ * رندر السيارات في الجريد
+ */
+window.renderDiscoverCars = function (filterType = "All") {
     const cars = getCars();
     const grid = document.getElementById('dynamicCarsGrid');
     if (!grid) return;
@@ -24,19 +87,22 @@ function renderDiscoverCars(filterType = "All") {
     grid.innerHTML = '';
 
     let filteredCars = cars;
-    if (filterType !== "All") {
+    if (filterType === "Featured") {
+        filteredCars = cars.slice(0, 4); // Show first 4 on home
+    } else if (filterType !== "All") {
         filteredCars = cars.filter(c => c.type === filterType);
     }
 
     if (filteredCars.length === 0) {
-        grid.innerHTML = `<p style="text-align:center; color: var(--text-sub);">No cars found in this category.</p>`;
+        grid.innerHTML = `<p style="text-align:center; color: var(--text-sub); width:100%; grid-column: 1/-1;">لا يوجد سيارات متوفرة في هذا القسم حالياً.</p>`;
         return;
     }
 
     filteredCars.forEach(car => {
         const div = document.createElement('div');
         div.className = 'car-card';
-        div.onclick = () => { openDetails(car.id); };
+        // Use the global function
+        div.onclick = () => { window.openDetails(car.id); };
 
         div.innerHTML = `
             <div class="card-img-wrapper">
@@ -46,111 +112,122 @@ function renderDiscoverCars(filterType = "All") {
             <div class="card-info">
                 <h4 class="car-name">${car.name}</h4>
                 <div class="car-rating">
-                    <i class="fa-solid fa-star"></i> ${(!isNaN(parseFloat(car.rating))) ? parseFloat(car.rating).toFixed(1) : "5.0"}
+                    <i class="fa-solid fa-star"></i> ${(!isNaN(parseFloat(car.rating))) ? parseFloat(car.rating).toFixed(1) : "4.9"}
                 </div>
             </div>
             <div class="card-footer">
                 <div class="price">
-                    <span class="currency">$</span>${car.price}<span class="period">/day</span>
+                    <span class="currency">EGP</span>${car.price}<span class="period">/day</span>
                 </div>
-                <button class="small-book-btn" onclick="event.stopPropagation(); openDetails('${car.id}')"><i class="fa-solid fa-plus"></i></button>
+                <button class="small-book-btn" onclick="event.stopPropagation(); window.openDetails('${car.id}')"><i class="fa-solid fa-plus"></i></button>
             </div>
         `;
         grid.appendChild(div);
     });
-}
+};
 
-function openDetails(carId) {
-    const cars = getCars();
-    const drivers = getDrivers();
-    const car = cars.find(c => c.id === carId);
-    if (!car) return;
+/**
+ * حقن الشاشات الأساسية (Details & Modal)
+ */
+function injectEssentialScreens() {
+    const appContainer = document.querySelector('.app-container');
+    if (!appContainer) return;
 
-    currentCar = car;
-
-    // Assign Driver Data
-    const driver = drivers.find(d => d.id === car.driverId) || { name: 'VIP Driver', image: 'https://i.pravatar.cc/150', rating: 5.0 };
-
-    document.getElementById('detail-name').innerText = car.name;
-    document.getElementById('detail-img').src = car.image;
-    document.getElementById('detail-type').innerText = car.type;
-    document.getElementById('detail-engine').innerText = car.engine;
-    document.getElementById('detail-speed').innerText = car.speed;
-    document.getElementById('detail-seats').innerText = car.seats;
-
-    document.getElementById('detail-price').innerHTML = `$${car.price} <span class="period">/ day</span>`;
-
-    // Update booking modal with driver name if needed
-    document.getElementById('bookDriverName') && (document.getElementById('bookDriverName').innerText = driver.name);
-
-    discover.classList.remove('active');
-    window.scrollTo(0, 0);
-    setTimeout(() => {
-        details.classList.add('active');
-    }, 50);
-}
-
-function closeDetails() {
-    details.classList.remove('active');
-    setTimeout(() => {
-        discover.classList.add('active');
-    }, 50);
-}
-
-// --- Modal Injection ---
-function injectBookingModal() {
-    if (document.getElementById('booking-modal')) return;
-
-    const modalHTML = `
-        <div id="booking-modal" class="modal-overlay">
-            <div class="modal-content dark-card">
-                <div class="modal-header">
-                    <h3>تأكيد الحجز</h3>
-                    <button class="close-modal" onclick="closeBookingModal()"><i class="fa-solid fa-xmark"></i></button>
+    // 1. Details Screen
+    if (!document.getElementById('details')) {
+        const detailsHTML = `
+            <section id="details" class="screen">
+                <div class="details-header">
+                    <button class="back-btn" onclick="window.closeDetails()"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button class="share-btn"><i class="fa-solid fa-share-nodes"></i></button>
                 </div>
-                <form id="expressBookingForm">
-                    <div class="form-group">
-                        <label>تاريخ الاستلام</label>
-                        <input type="date" id="bookDate" required>
+                <div class="details-hero">
+                    <img src="" alt="Car" id="detail-img" class="panoramic-img">
+                </div>
+                <div class="details-content">
+                    <div class="car-title-row">
+                        <h2 id="detail-name" class="detail-h2">Car Name</h2>
+                        <span class="badge" id="detail-type">Sport</span>
                     </div>
-                    <div class="form-group">
-                        <label>المدة (أيام)</label>
-                        <input type="number" id="bookDuration" min="1" value="1" required>
+                    <p class="car-desc">استمتع بتجربة قيادة فريدة من نوعها مع أفضل سيارات الخليج. رفاهية وأداء لا يضاهى.</p>
+                    <h3 class="specs-title">المواصفات</h3>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <i class="fa-solid fa-gauge-high"></i>
+                            <span id="detail-speed" class="spec-value">--</span>
+                            <span class="spec-label">السرعة</span>
+                        </div>
+                        <div class="spec-item">
+                            <i class="fa-solid fa-gas-pump"></i>
+                            <span id="detail-engine" class="spec-value">--</span>
+                            <span class="spec-label">المحرك</span>
+                        </div>
+                        <div class="spec-item">
+                            <i class="fa-solid fa-user-group"></i>
+                            <span id="detail-seats" class="spec-value">--</span>
+                            <span class="spec-label">المقاعد</span>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>رقم الواتساب</label>
-                        <input type="tel" id="bookPhone" placeholder="01..." required>
+                </div>
+                <div class="sticky-dock">
+                    <div class="dock-container">
+                        <div class="dock-price">
+                            <span class="label">السعر اليومي</span>
+                            <h3 id="detail-price" class="amount">--</h3>
+                        </div>
+                        <button class="glow-btn" onclick="window.openBookingModal()">احجز الآن</button>
                     </div>
-                    <div class="form-group">
-                        <label>الاسم بالكامل</label>
-                        <input type="text" id="bookName" placeholder="أدخل اسمك" required>
-                    </div>
-                    <p id="bookingStatus"></p>
-                    <button type="submit" class="glow-btn full-width">تأكيد عبر واتساب</button>
-                </form>
-            </div>
-        </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
+                </div>
+            </section>
+        `;
+        appContainer.insertAdjacentHTML('beforeend', detailsHTML);
+    }
 
-    // Re-attach form listener after injection
-    const newForm = document.getElementById('expressBookingForm');
-    if (newForm) {
-        newForm.addEventListener('submit', handleBookingSubmit);
+    // 2. Booking Modal
+    if (!document.getElementById('booking-modal')) {
+        const modalHTML = `
+            <div id="booking-modal" class="modal-overlay">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 style="color: var(--accent-start);">تأكيد الحجز</h3>
+                        <button class="close-modal" onclick="window.closeBookingModal()" style="background:none; border:none; color:#fff; font-size:1.5rem;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <form id="expressBookingForm">
+                        <div class="form-group">
+                            <label>تاريخ الاستلام</label>
+                            <input type="date" id="bookDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>المدة (أيام)</label>
+                            <input type="number" id="bookDuration" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الواتساب</label>
+                            <input type="tel" id="bookPhone" placeholder="01..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>الاسم بالكامل</label>
+                            <input type="text" id="bookName" placeholder="أدخل اسمك" required>
+                        </div>
+                        <button type="submit" class="glow-btn full-width">تأكيد عبر واتساب</button>
+                    </form>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        const newForm = document.getElementById('expressBookingForm');
+        if (newForm) {
+            newForm.addEventListener('submit', handleBookingSubmit);
+        }
     }
 }
 
 async function handleBookingSubmit(e) {
     e.preventDefault();
-    const submitBtn = e.target.querySelector('button[type="submit"]');
-    const statusMsg = document.getElementById('bookingStatus');
-
-    submitBtn.innerText = 'جاري التجهيز...';
-    submitBtn.disabled = true;
-
+    const carName = window.currentCar ? window.currentCar.name : "سيارة غير محددة";
     const data = {
-        car: currentCar.name,
-        service: "بسيارة من الخليج",
+        car: carName,
         customerName: document.getElementById('bookName').value,
         phone: document.getElementById('bookPhone').value,
         duration: document.getElementById('bookDuration').value,
@@ -160,37 +237,45 @@ async function handleBookingSubmit(e) {
     const waMsg = `مرحباً الخليج،%0Aأريد تأكيد حجزي: ${data.car}%0Aالاسم: ${data.customerName}%0Aرقم الهاتف: ${data.phone}%0Aالمدة: ${data.duration} أيام بداية من ${data.pickupDate}`;
     const waNumber = '201111912323';
 
-    statusMsg.innerText = 'تم التوجيه للواتساب...';
-    statusMsg.style.color = '#25D366';
-
-    setTimeout(() => {
-        window.open(`https://wa.me/${waNumber}?text=${waMsg}`, '_blank');
-        closeBookingModal();
-        submitBtn.innerText = 'تأكيد عبر واتساب';
-        submitBtn.disabled = false;
-    }, 1000);
+    window.open(`https://wa.me/${waNumber}?text=${waMsg}`, '_blank');
+    window.closeBookingModal();
 }
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
-    injectBookingModal();
+    console.log("DOM Content Loaded - Initializing App");
+    injectEssentialScreens();
+    await loadDataFromSheet();
 
-    if (document.getElementById('dynamicCarsGrid')) {
-        const grid = document.getElementById('dynamicCarsGrid');
-        grid.innerHTML = '<p style="text-align:center; color:#fff; width:100%; margin-top:30px;"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل أسطول السيارات...</p>';
+    const path = window.location.pathname;
+    const grid = document.getElementById('dynamicCarsGrid');
 
-        const res = await loadDataFromSheet();
-
-        // Filter cars based on page if necessary
-        const path = window.location.pathname;
+    if (grid) {
         if (path.includes('wedding.html')) {
-            renderDiscoverCars("VIP");
+            window.renderDiscoverCars("Luxury");
         } else if (path.includes('business.html')) {
-            renderDiscoverCars("VIP");
+            window.renderDiscoverCars("Luxury");
         } else if (path.includes('trips.html')) {
-            renderDiscoverCars("Family");
+            window.renderDiscoverCars("SUV");
+        } else if (path.includes('airport.html')) {
+            window.renderDiscoverCars("Van");
+        } else if (path.includes('index.html') || path === '/' || path.endsWith('/')) {
+            window.renderDiscoverCars("Featured");
         } else {
-            renderDiscoverCars();
+            window.renderDiscoverCars();
         }
+    }
+
+    // Splash handle
+    const btnLetsGo = document.getElementById('btn-lets-go');
+    if (btnLetsGo) {
+        btnLetsGo.onclick = () => {
+            const splash = document.getElementById('splash');
+            const discover = document.getElementById('discover');
+            if (splash) splash.classList.remove('active');
+            setTimeout(() => {
+                if (discover) discover.classList.add('active');
+            }, 100);
+        };
     }
 });
