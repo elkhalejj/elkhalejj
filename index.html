@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الخليج لتأجير السيارات | Elkhalej Car Rental</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation Menu -->
+        <nav class="top-nav">
+            <a href="index.html" class="active">الرئيسية</a>
+            <a href="airport.html">ليموزين المطار</a>
+            <a href="trips.html">الرحلات</a>
+            <a href="wedding.html">الزفاف</a>
+            <a href="business.html">رجال الأعمال</a>
+        </nav>
+
+        <!-- 1. Splash Screen -->
+        <section id="splash" class="screen active">
+            <div class="splash-bg"></div>
+            <div class="splash-content">
+                <img src="IMG_20240701_164704 - Edited.png" alt="Elkhalej Logo" class="brand-logo-splash">
+                <h1 class="splash-title">احصل على السيارة التي <span style="color:var(--accent-start)">تستحقها</span>
+                </h1>
+                <p class="splash-subtitle">خدمة تأجير سيارات فاخرة ومتميزة بين يديك.</p>
+
+                <button id="btn-lets-go" class="circular-btn">
+                    <span class="btn-text">ابدأ الآن</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. Discover Screen -->
+        <section id="discover" class="screen">
+            <header class="home-header">
+                <div class="brand-header">
+                    <img src="IMG_20240701_164704 - Edited.png" alt="Elkhalej" class="header-logo">
+                    <div class="greeting">
+                        <p class="welcome-text">مرحباً بك في</p>
+                        <h2 class="user-name">الخليج لتأجير السيارات</h2>
+                    </div>
+                </div>
+                <div class="city-selector">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <select>
+                        <option>Cairo</option>
+                        <option>Riyadh</option>
+                        <option>Dubai</option>
+                    </select>
+                </div>
+            </header>
+
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" placeholder="Search your dream car..." class="search-input">
+                <button class="filter-btn"><i class="fa-solid fa-sliders"></i></button>
+            </div>
+
+            <div class="categories">
+                <div class="category active">
+                    <i class="fa-solid fa-car-side"></i>
+                    <span>الكل</span>
+                </div>
+                <div class="category">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>رفاهية VIP</span>
+                </div>
+                <div class="category">
+                    <i class="fa-solid fa-users"></i>
+                    <span>عائلية</span>
+                </div>
+                <div class="category">
+                    <i class="fa-solid fa-leaf"></i>
+                    <span>اقتصادي</span>
+                </div>
+            </div>
+
+            <h3 class="section-title">Available Cars</h3>
+
+            <div class="cars-grid" id="dynamicCarsGrid">
+                <!-- Cars will be populated dynamically from data.js -->
+            </div>
+
+            <!-- Google Maps Section -->
+            <div class="location-section">
+                <h3 class="section-title">موقعنا</h3>
+                <div class="map-container">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3624.646875!2d46.67!3d24.71!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjTCsDQyJzM2LjAiTiA0NsKwNDAnMTIuMCJF!5e0!3m2!1sen!2ssa!4v1680000000000"
+                        width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Car Details Screen -->
+        <section id="details" class="screen">
+            <div class="details-header">
+                <button class="back-btn" onclick="closeDetails()"><i class="fa-solid fa-arrow-left"></i></button>
+                <button class="share-btn"><i class="fa-solid fa-share-nodes"></i></button>
+            </div>
+
+            <div class="details-hero">
+                <div class="blur-bg"></div>
+                <img src="" alt="Car" id="detail-img" class="panoramic-img">
+            </div>
+
+            <div class="details-content">
+                <div class="car-title-row">
+                    <h2 id="detail-name" class="detail-h2">Car Name</h2>
+                    <span class="badge" id="detail-type">Sport</span>
+                </div>
+
+                <p class="car-desc">Experience the ultimate thrill of driving one of the fastest supercars in the world.
+                    Unmatched performance meets luxury.</p>
+
+                <h3 class="specs-title">Specifications</h3>
+                <div class="specs-grid">
+                    <div class="spec-item">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span id="detail-speed" class="spec-value">325 km/h</span>
+                        <span class="spec-label">Top Speed</span>
+                    </div>
+                    <div class="spec-item">
+                        <i class="fa-solid fa-gas-pump"></i>
+                        <span id="detail-engine" class="spec-value">5.2L V10</span>
+                        <span class="spec-label">Engine</span>
+                    </div>
+                    <div class="spec-item">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span id="detail-seats" class="spec-value">2</span>
+                        <span class="spec-label">Seats</span>
+                    </div>
+                </div>
+
+                <div class="booking-dock">
+                    <div class="dock-container">
+                        <div class="dock-price">
+                            <span class="label">Total Price</span>
+                            <h3 id="detail-price" class="amount">$1,200 <span class="period">/ day</span></h3>
+                        </div>
+                        <button class="glow-btn" onclick="openBookingModal()">BOOK NOW</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Optional Floating Admin Link for Owner -->
+        <a href="admin.html" class="nav-link-admin"><i class="fa-solid fa-lock"></i> Admin</a>
+
+        <!-- Booking Modal will be injected by script.js -->
+    </div>
+    <!-- App Logic Scripts -->
+    <script src="competitor_data.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
